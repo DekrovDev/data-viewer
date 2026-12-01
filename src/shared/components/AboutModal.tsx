@@ -65,6 +65,19 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
             </span>
             <div className="grid grid-cols-1 gap-1.5">
               <a
+                href="https://links.dekrov.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between p-2 rounded-md hover:bg-accent/60 text-foreground transition-colors group border border-border/40"
+              >
+                <div className="flex items-center gap-2">
+                  <Globe className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="font-medium text-xs">links.dekrov.com</span>
+                </div>
+                <ExternalLink className="w-3 h-3 text-muted-foreground group-hover:text-foreground transition-colors" />
+              </a>
+
+              <a
                 href="https://dekrov.com"
                 target="_blank"
                 rel="noopener noreferrer"

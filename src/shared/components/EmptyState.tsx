@@ -60,7 +60,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             <span className="text-[11px] text-muted-foreground/80 font-medium">Supported formats:</span>
             <Badge variant="info" className="text-[10px] font-mono px-2 py-0.5 font-semibold">
               <FileJson className="w-3 h-3 mr-1" />
-              JSON (.json)
+              JSON / JSONL / YAML
             </Badge>
             <Badge variant="secondary" className="text-[10px] font-mono px-2 py-0.5 font-semibold bg-blue-950/40 text-blue-300 border border-blue-800/50">
               <Database className="w-3 h-3 mr-1" />
@@ -73,8 +73,25 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           </div>
         </div>
 
+        {/* Clear Dropzone / Upload Area */}
+        <button
+          type="button"
+          onClick={onOpenFilePicker}
+          className="w-full group rounded-xl border-2 border-dashed border-primary/35 hover:border-primary/70 bg-primary/[0.03] hover:bg-primary/[0.06] transition-all px-6 py-6 flex flex-col items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40"
+        >
+          <div className="w-10 h-10 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
+            <Upload className="w-5 h-5" />
+          </div>
+          <div className="text-sm font-semibold text-foreground">
+            Drop any data file here or <span className="text-primary underline underline-offset-4">click to browse</span>
+          </div>
+          <div className="text-[11px] text-muted-foreground">
+            Or press <kbd className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[10px] text-foreground">Ctrl+V</kbd> anywhere to paste JSON, JSONL, YAML, or CSV
+          </div>
+        </button>
+
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <Button
             variant="default"
             size="sm"
@@ -204,13 +221,23 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           </div>
         </div>
 
-        {/* Privacy Callout Banner */}
-        <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span className="font-medium text-foreground">
-            100% Client-Side Privacy:
-          </span>
-          <span>Your files and queries never leave your device.</span>
+        {/* Privacy Callout & Links */}
+        <div className="flex flex-col items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="flex items-center justify-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="font-medium text-foreground">
+              100% Client-Side Privacy:
+            </span>
+            <span>Your files and queries never leave your device.</span>
+          </div>
+          <a
+            href="https://links.dekrov.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] font-mono text-muted-foreground/80 hover:text-primary transition-colors underline underline-offset-4"
+          >
+            links.dekrov.com
+          </a>
         </div>
       </div>
     </div>
