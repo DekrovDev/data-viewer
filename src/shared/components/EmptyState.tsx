@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Database,
-  Sparkles,
   Upload,
   FileJson,
   ShieldCheck,
@@ -18,17 +17,14 @@ import { DataFormat } from '../../core/detection/types';
 
 interface EmptyStateProps {
   activeFormat?: DataFormat;
-  onLoadSampleJson: () => void;
-  onLoadSampleSqlite: () => void;
+  onLoadSampleJson?: () => void;
+  onLoadSampleSqlite?: () => void;
   onLoadSampleCsv?: () => void;
   onOpenFilePicker: () => void;
   onPasteJson?: () => void;
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
-  onLoadSampleJson,
-  onLoadSampleSqlite,
-  onLoadSampleCsv,
   onOpenFilePicker,
   onPasteJson,
 }) => {
@@ -113,38 +109,6 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
               <span>Write / Paste JSON</span>
             </Button>
           )}
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onLoadSampleJson}
-            className="gap-1.5 font-medium"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Sample JSON</span>
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onLoadSampleSqlite}
-            className="gap-1.5 font-medium"
-          >
-            <Database className="w-3.5 h-3.5 text-blue-400" />
-            <span>Sample SQLite</span>
-          </Button>
-
-          {onLoadSampleCsv && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onLoadSampleCsv}
-              className="gap-1.5 font-medium"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Sample CSV</span>
-            </Button>
-          )}
         </div>
 
         {/* Instructions Guide */}
@@ -216,7 +180,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             </div>
             <div className="flex items-center gap-2">
               <ArrowRight className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span>Click sample buttons above to try without files</span>
+              <span>Press Ctrl+V anywhere to auto-detect and open data</span>
             </div>
           </div>
         </div>

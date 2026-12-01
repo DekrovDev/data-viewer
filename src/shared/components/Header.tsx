@@ -4,7 +4,6 @@ import {
   ShieldCheck, 
   History, 
   Download, 
-  Sparkles,
   Github,
   FileJson,
   FileSpreadsheet,
@@ -23,7 +22,7 @@ interface HeaderProps {
   onSelectFormat: (format: DataFormat) => void;
   onOpenHistory?: () => void;
   historyCount?: number;
-  onLoadSample: () => void;
+  onLoadSample?: () => void;
   currentDataText?: string;
   isValidData?: boolean;
   onDownload?: () => void;
@@ -36,7 +35,6 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectFormat,
   onOpenHistory,
   historyCount = 0,
-  onLoadSample,
   currentDataText,
   isValidData,
   onDownload,
@@ -127,25 +125,6 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right: Actions */}
         <div className="flex items-center gap-1.5">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="xs"
-                onClick={onLoadSample}
-                className="gap-1 text-muted-foreground hover:text-foreground"
-              >
-                <Sparkles className="w-3 h-3 text-amber-400" />
-                <span className="hidden sm:inline">
-                  Sample {activeFormat === 'sqlite' ? 'DB' : activeFormat === 'csv' ? 'CSV' : 'JSON'}
-                </span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              Load sample {activeFormat === 'sqlite' ? 'SQLite database' : activeFormat === 'csv' ? 'CSV dataset' : 'JSON dataset'}
-            </TooltipContent>
-          </Tooltip>
-
           {activeFormat === 'json' && onOpenHistory && (
             <Tooltip>
               <TooltipTrigger asChild>
