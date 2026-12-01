@@ -8,7 +8,8 @@ import {
   Github,
   FileJson,
   FileSpreadsheet,
-  Info
+  Info,
+  X
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
@@ -26,6 +27,8 @@ interface HeaderProps {
   currentDataText?: string;
   isValidData?: boolean;
   onDownload?: () => void;
+  hasData?: boolean;
+  onClearAll?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -37,6 +40,8 @@ export const Header: React.FC<HeaderProps> = ({
   currentDataText,
   isValidData,
   onDownload,
+  hasData,
+  onClearAll,
 }) => {
   const [isAboutOpen, setIsAboutOpen] = React.useState(false);
 
@@ -177,6 +182,23 @@ export const Header: React.FC<HeaderProps> = ({
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Download current JSON</TooltipContent>
+            </Tooltip>
+          )}
+
+          {hasData && onClearAll && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={onClearAll}
+                  className="gap-1 text-muted-foreground hover:text-destructive"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Clear</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Clear current data and return to start screen</TooltipContent>
             </Tooltip>
           )}
 

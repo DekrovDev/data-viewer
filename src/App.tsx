@@ -226,6 +226,15 @@ export const App: React.FC = () => {
     setCsvFileName(null);
   }, []);
 
+  const handleClearAll = useCallback(() => {
+    clear();
+    setSqliteBytes(null);
+    setSqliteFileName(null);
+    setCsvContent(null);
+    setCsvFileName(null);
+    toast.success('Cleared workspace');
+  }, [clear]);
+
   const handleOpenJsonAsTable = useCallback((data: unknown) => {
     const csv = jsonArrayToCsv(data);
     if (!csv) {
@@ -336,6 +345,8 @@ export const App: React.FC = () => {
         onLoadSample={handleHeaderLoadSample}
         currentDataText={rawJson}
         isValidData={parseResult.isValid}
+        hasData={!showEmptyState}
+        onClearAll={handleClearAll}
       />
 
       {/* Main Split Body */}
