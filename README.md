@@ -92,8 +92,7 @@ Built with a clean dark-mode developer aesthetic inspired by modern IDEs. **100%
 - **🛡️ Robust Parser & Error Diagnostics**:
   - Debounced input processing (~250ms) to ensure smooth typing.
   - Precise line and column error indicators for invalid syntax.
-  - Supports all standard JSON root values: objects ({}), arrays ([]), 
-ull, 	rue, alse, 123, and hello.
+  - Supports all standard JSON root values: objects (`{}`), arrays (`[]`), `null`, `true`, `false`, `123`, and `"hello"`.
 
 - **📁 Drag & Drop and File Detection**:
   - Drag and drop data files directly into the window or editor.
@@ -165,3 +164,9 @@ npm run typecheck
 
 This tool operates **entirely within your browser's JavaScript runtime**.
 No tracking, no telemetry, no analytics, no external servers, and no network requests with your payload are ever made.
+
+---
+
+## 🔗 Links
+
+- All links: [links.dekrov.com](https://links.dekrov.com)

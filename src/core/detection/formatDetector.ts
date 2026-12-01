@@ -31,8 +31,19 @@ export async function detectDataFormat(file: File): Promise<DataFormat> {
 
   const name = file.name.toLowerCase();
 
-  // Fast JSON extension & MIME check
-  if (name.endsWith('.json') || file.type === 'application/json') {
+  // Fast JSON / JSONL / YAML extension & MIME check
+  if (
+    name.endsWith('.json') ||
+    name.endsWith('.jsonl') ||
+    name.endsWith('.ndjson') ||
+    name.endsWith('.yaml') ||
+    name.endsWith('.yml') ||
+    file.type === 'application/json' ||
+    file.type === 'application/x-ndjson' ||
+    file.type === 'application/jsonl' ||
+    file.type === 'application/yaml' ||
+    file.type === 'text/yaml'
+  ) {
     return 'json';
   }
 

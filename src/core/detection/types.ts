@@ -10,9 +10,9 @@ export interface FormatMetadata {
 export const SUPPORTED_FORMATS: FormatMetadata[] = [
   {
     id: 'json',
-    name: 'JSON',
-    description: 'JavaScript Object Notation',
-    extensions: ['.json'],
+    name: 'JSON / YAML',
+    description: 'JSON, JSONL / NDJSON, and YAML',
+    extensions: ['.json', '.jsonl', '.ndjson', '.yaml', '.yml'],
   },
   {
     id: 'sqlite',

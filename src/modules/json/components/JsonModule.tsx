@@ -20,6 +20,7 @@ export interface JsonModuleProps {
   loadSample: () => void;
   loadContent: (content: string) => void;
   onOpenFilePicker: () => void;
+  onOpenAsTable?: (data: unknown) => void;
 }
 
 export const JsonModule: React.FC<JsonModuleProps> = ({
@@ -31,6 +32,7 @@ export const JsonModule: React.FC<JsonModuleProps> = ({
   clear,
   loadSample,
   onOpenFilePicker,
+  onOpenAsTable,
 }) => {
   const [viewMode, setViewMode] = useState<ViewMode>('tree');
   const [sortKeys, setSortKeys] = useState<boolean>(false);
@@ -183,6 +185,11 @@ export const JsonModule: React.FC<JsonModuleProps> = ({
               canExpandAll={canExpandAll}
               isInputHidden={isInputHidden}
               onToggleInputHidden={() => setIsInputHidden(!isInputHidden)}
+              onOpenAsTable={
+                onOpenAsTable && parseResult.isValid && Array.isArray(parseResult.data) && parseResult.data.length > 0
+                  ? () => onOpenAsTable(parseResult.data)
+                  : undefined
+              }
             />
 
             {/* View Content */}

@@ -11,6 +11,12 @@ import { useJsonHistory } from './modules/json/hooks/useJsonHistory';
 import { detectDataFormat } from './core/detection/formatDetector';
 import { DataFormat } from './core/detection/types';
 import { readTextFile, readBinaryFile } from './core/files/file';
+import {
+  detectTextFormat,
+  jsonArrayToCsv,
+  parseJsonlToJson,
+  parseYamlToJson,
+} from './core/formats/converters';
 import { toast } from 'sonner';
 
 export const App: React.FC = () => {
@@ -64,13 +70,29 @@ export const App: React.FC = () => {
     if (detected === 'json') {
       try {
         const result = await readTextFile(file);
+        const lower = result.filename.toLowerCase();
+        let contentToLoad = result.content;
+        let label = 'JSON';
+
+        if (lower.endsWith('.jsonl') || lower.endsWith('.ndjson')) {
+          const conv = parseJsonlToJson(result.content);
+          contentToLoad = conv.jsonText;
+          label = `JSONL -> ${conv.itemCount ?? 0} items`;
+        } else if (lower.endsWith('.yaml') || lower.endsWith('.yml')) {
+          const conv = parseYamlToJson(result.content);
+          contentToLoad = conv.jsonText;
+          label = 'YAML -> JSON';
+        }
+
         setActiveFormat('json');
         setSqliteBytes(null);
         setSqliteFileName(null);
-        loadContent(result.content);
-        toast.success(`Loaded "${result.filename}" (JSON, ${(result.sizeBytes / 1024).toFixed(1)} KB)`);
+        setCsvContent(null);
+        setCsvFileName(null);
+        loadContent(contentToLoad);
+        toast.success(`Loaded "${result.filename}" (${label}, ${(result.sizeBytes / 1024).toFixed(1)} KB)`);
       } catch (err: unknown) {
-        toast.error(err instanceof Error ? err.message : 'Failed to read JSON file');
+        toast.error(err instanceof Error ? err.message : 'Failed to read structured file');
       }
 
     } else if (detected === 'sqlite') {
@@ -141,8 +163,8 @@ export const App: React.FC = () => {
   }, [loadSample]);
 
   const handleLoadSampleSqlite = useCallback(async () => {
+    const toastId = toast.loading('Fetching sample.db...');
     try {
-      toast.loading('Fetching sample.db...');
       const resp = await fetch('/sample.db');
       if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${resp.statusText}`);
       const buffer = await resp.arrayBuffer();
@@ -152,17 +174,15 @@ export const App: React.FC = () => {
       setSqliteFileName('sample.db');
       setCsvContent(null);
       setCsvFileName(null);
-      toast.dismiss();
-      toast.success(`Sample SQLite database loaded (${(bytes.length / 1024).toFixed(1)} KB)`);
+      toast.success(`Sample SQLite database loaded (${(bytes.length / 1024).toFixed(1)} KB)`, { id: toastId });
     } catch (err: unknown) {
-      toast.dismiss();
-      toast.error(err instanceof Error ? err.message : 'Failed to load sample SQLite DB');
+      toast.error(err instanceof Error ? err.message : 'Failed to load sample SQLite DB', { id: toastId });
     }
   }, []);
 
   const handleLoadSampleCsv = useCallback(async () => {
+    const toastId = toast.loading('Fetching sample.csv...');
     try {
-      toast.loading('Fetching sample.csv...');
       const resp = await fetch('/sample.csv');
       if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${resp.statusText}`);
       const text = await resp.text();
@@ -171,11 +191,9 @@ export const App: React.FC = () => {
       setCsvFileName('sample.csv');
       setSqliteBytes(null);
       setSqliteFileName(null);
-      toast.dismiss();
-      toast.success(`Sample CSV dataset loaded (${(text.length / 1024).toFixed(1)} KB)`);
+      toast.success(`Sample CSV dataset loaded (${(text.length / 1024).toFixed(1)} KB)`, { id: toastId });
     } catch (err: unknown) {
-      toast.dismiss();
-      toast.error(err instanceof Error ? err.message : 'Failed to load sample CSV');
+      toast.error(err instanceof Error ? err.message : 'Failed to load sample CSV', { id: toastId });
     }
   }, []);
 
@@ -208,6 +226,85 @@ export const App: React.FC = () => {
     setCsvFileName(null);
   }, []);
 
+  const handleOpenJsonAsTable = useCallback((data: unknown) => {
+    const csv = jsonArrayToCsv(data);
+    if (!csv) {
+      toast.error('Cannot convert this JSON structure to a CSV table');
+      return;
+    }
+    setActiveFormat('csv');
+    setCsvContent(csv);
+    setCsvFileName('from-json.csv');
+    setSqliteBytes(null);
+    setSqliteFileName(null);
+    toast.success('Opened JSON array in CSV Table view');
+  }, []);
+
+  // Global smart Ctrl+V paste when not typing in an input or CodeMirror editor
+  React.useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable ||
+          target.closest('.cm-editor'))
+      ) {
+        return;
+      }
+
+      const text = e.clipboardData?.getData('text');
+      if (!text || !text.trim()) return;
+
+      const kind = detectTextFormat(text);
+      if (kind === 'unknown') return;
+
+      e.preventDefault();
+      try {
+        if (kind === 'csv') {
+          setActiveFormat('csv');
+          setCsvContent(text);
+          setCsvFileName('pasted.csv');
+          setSqliteBytes(null);
+          setSqliteFileName(null);
+          toast.success('Pasted CSV/TSV detected and loaded');
+        } else if (kind === 'jsonl') {
+          const conv = parseJsonlToJson(text);
+          setActiveFormat('json');
+          setSqliteBytes(null);
+          setSqliteFileName(null);
+          setCsvContent(null);
+          setCsvFileName(null);
+          loadContent(conv.jsonText);
+          toast.success(`Pasted JSONL detected (${conv.itemCount ?? 0} items)`);
+        } else if (kind === 'yaml') {
+          const conv = parseYamlToJson(text);
+          setActiveFormat('json');
+          setSqliteBytes(null);
+          setSqliteFileName(null);
+          setCsvContent(null);
+          setCsvFileName(null);
+          loadContent(conv.jsonText);
+          toast.success('Pasted YAML detected and converted to JSON');
+        } else {
+          setActiveFormat('json');
+          setSqliteBytes(null);
+          setSqliteFileName(null);
+          setCsvContent(null);
+          setCsvFileName(null);
+          loadContent(text);
+          toast.success('Pasted JSON detected and loaded');
+        }
+      } catch (err: unknown) {
+        toast.error(err instanceof Error ? err.message : 'Failed to parse pasted data');
+      }
+    };
+
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, [loadContent]);
+
   // ─── Determine what to show ──────────────────────────────────────────────────
 
   const showSqliteModule = activeFormat === 'sqlite' && sqliteBytes !== null;
@@ -225,7 +322,7 @@ export const App: React.FC = () => {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".json,.db,.sqlite,.sqlite3,.csv,.tsv,application/json,application/x-sqlite3,text/csv,text/tab-separated-values"
+        accept=".json,.jsonl,.ndjson,.yaml,.yml,.db,.sqlite,.sqlite3,.csv,.tsv,application/json,application/x-sqlite3,text/csv,text/tab-separated-values"
         className="hidden"
         onChange={handleFileInputChange}
       />
@@ -270,6 +367,7 @@ export const App: React.FC = () => {
             loadSample={handleLoadSampleJson}
             loadContent={loadContent}
             onOpenFilePicker={handleOpenFilePicker}
+            onOpenAsTable={handleOpenJsonAsTable}
           />
         )}
 

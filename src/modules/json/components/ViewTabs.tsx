@@ -11,7 +11,8 @@ import {
   ChevronsUpDown,
   Layers,
   PanelLeftClose,
-  PanelLeftOpen
+  PanelLeftOpen,
+  Table2
 } from 'lucide-react';
 
 interface ViewTabsProps {
@@ -25,6 +26,7 @@ interface ViewTabsProps {
   canExpandAll: boolean;
   isInputHidden: boolean;
   onToggleInputHidden: () => void;
+  onOpenAsTable?: () => void;
 }
 
 export const ViewTabs: React.FC<ViewTabsProps> = ({
@@ -38,6 +40,7 @@ export const ViewTabs: React.FC<ViewTabsProps> = ({
   canExpandAll,
   isInputHidden,
   onToggleInputHidden,
+  onOpenAsTable,
 }) => {
   return (
     <TooltipProvider delayDuration={300}>
@@ -207,6 +210,23 @@ export const ViewTabs: React.FC<ViewTabsProps> = ({
               </TooltipContent>
             </Tooltip>
           </div>
+        )}
+
+        {onOpenAsTable && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={onOpenAsTable}
+                className="h-6 text-[11px] gap-1 px-2 text-primary border-primary/30 hover:bg-primary/10"
+              >
+                <Table2 className="w-3 h-3" />
+                <span className="hidden sm:inline">Table</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Open JSON array as interactive CSV Table</TooltipContent>
+          </Tooltip>
         )}
       </div>
     </TooltipProvider>

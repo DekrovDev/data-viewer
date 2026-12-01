@@ -383,4 +383,65 @@ assert.equal(parsedJson[1].name_2, 'Has "quotes" inside\nand newline');
 
 console.log('✅ CSV & JSON Export tests passed.\n');
 
+// ─── 11. JSONL, YAML, JSON->CSV, and Smart Text Detection ───────────────────
+
+console.log('Testing JSONL, YAML, JSON->CSV & Smart Text Detection (REAL implementation)...');
+
+const { parseJsonlToJson, parseYamlToJson, jsonArrayToCsv, detectTextFormat } = await importModule(
+  'src/core/formats/converters.ts'
+);
+
+// File detector recognizes .jsonl and .yaml
+assert.equal(await detectDataFormat(createMockFile('logs.jsonl', '{"a":1}\n')), 'json');
+assert.equal(await detectDataFormat(createMockFile('config.yaml', 'name: test\n')), 'json');
+
+// JSONL parsing
+const jsonlRes = parseJsonlToJson('{"id":1,"name":"A"}\n\n{"id":2,"name":"B"}\n');
+assert.equal(jsonlRes.itemCount, 2);
+assert.deepEqual(JSON.parse(jsonlRes.jsonText), [
+  { id: 1, name: 'A' },
+  { id: 2, name: 'B' },
+]);
+assert.throws(() => parseJsonlToJson('{"id":1}\n{bad_json}\n'), /line 2/);
+
+// YAML parsing (nested maps, lists, scalars, inline arrays)
+const yamlText = `
+# sample config
+name: "data-viewer"
+version: 2
+enabled: true
+tags: [json, csv, sqlite]
+services:
+  - host: localhost
+    port: 5432
+  - host: redis
+    port: 6379
+`;
+const yamlRes = parseYamlToJson(yamlText);
+const yamlParsed = JSON.parse(yamlRes.jsonText);
+assert.equal(yamlParsed.name, 'data-viewer');
+assert.equal(yamlParsed.version, 2);
+assert.equal(yamlParsed.enabled, true);
+assert.deepEqual(yamlParsed.tags, ['json', 'csv', 'sqlite']);
+assert.equal(yamlParsed.services.length, 2);
+assert.equal(yamlParsed.services[0].host, 'localhost');
+assert.equal(yamlParsed.services[0].port, 5432);
+
+// JSON -> CSV conversion
+const csvOut = jsonArrayToCsv([
+  { id: 1, name: 'Alice', meta: { role: 'admin' } },
+  { id: 2, name: 'Bob, Jr.' },
+]);
+assert.ok(csvOut.startsWith('id,name,meta\n'));
+assert.ok(csvOut.includes('"Bob, Jr."'));
+assert.equal(jsonArrayToCsv({ not: 'an array' }), null);
+
+// Smart text format detection
+assert.equal(detectTextFormat('{"ok":true}'), 'json');
+assert.equal(detectTextFormat('{"a":1}\n{"a":2}'), 'jsonl');
+assert.equal(detectTextFormat('id,name\n1,Alice\n2,Bob'), 'csv');
+assert.equal(detectTextFormat('name: app\nport: 3000'), 'yaml');
+
+console.log('✅ JSONL, YAML, JSON->CSV & Smart Text Detection passed.\n');
+
 console.log('🎉 ALL PRODUCTION VERIFICATION TESTS PASSED SUCCESSFULLY! ✓');
